@@ -316,10 +316,16 @@ main:has(.study-actions), main:has(.finance-actions), main:has(.quick-actions) {
 .study-plan-list .entry strong { transition: opacity .16s ease, text-decoration-color .16s ease; }
 .study-plan-list .is-done .entry { opacity: .52; }
 .study-plan-list .is-done .entry strong { text-decoration: line-through; text-decoration-thickness: 1.5px; }
-.focus-panel { display: grid; gap: .8rem; color: var(--ink); background: var(--white); border-top: 3px solid var(--lime); }
+.focus-panel { display: grid; gap: .8rem; color: var(--ink); background: var(--white); border: 1px solid var(--border); border-top: 3px solid var(--lime); transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease; }
+.focus-panel.is-running { border-color: var(--lime); background: var(--tint); box-shadow: 0 12px 28px rgba(18, 61, 45, .14); }
 .focus-overview { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
-.focus-overview p { margin: 0 0 .15rem; color: var(--muted); font-size: .78rem; font-weight: 700; }
+.focus-overview p { display: flex; align-items: center; gap: .38rem; margin: 0 0 .15rem; color: var(--muted); font-size: .78rem; font-weight: 700; }
+.focus-state.is-active { color: var(--forest); }
+.focus-status-dot { width: .45rem; height: .45rem; flex: none; border-radius: 50%; background: var(--border); }
+.focus-state.is-active .focus-status-dot { background: var(--lime); box-shadow: 0 0 0 .22rem rgba(197, 255, 71, .22); animation: focus-pulse 1.8s ease-in-out infinite; }
 .focus-overview h2 { font-size: 1.55rem; letter-spacing: -.045em; }
+.focus-timer-wrap { display: flex; flex-direction: column; align-items: end; gap: .3rem; }
+.focus-live-badge { padding: .28rem .48rem; border-radius: 999px; color: var(--forest); background: var(--lime); font-size: .68rem; font-weight: 750; letter-spacing: .01em; }
 .focus-time { color: var(--forest); font-size: clamp(2.15rem, 10vw, 3rem); line-height: .9; letter-spacing: -.075em; font-variant-numeric: tabular-nums; }
 .focus-controls { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); gap: .45rem; align-items: center; }
 .focus-subject-picker > button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; width: 100%; min-width: 0; min-height: 44px; align-items: center; gap: .5rem; padding: .55rem .7rem; border-color: var(--border); color: var(--forest); background: var(--tint); font-weight: 650; text-align: left; }
@@ -345,25 +351,8 @@ main:has(.study-actions), main:has(.finance-actions), main:has(.quick-actions) {
 .notification-option input::after { display: block; width: 1.1rem; height: 1.1rem; margin: .12rem; border-radius: 50%; background: var(--muted); content: ''; transition: transform .16s ease, background .16s ease; }
 .notification-option input:checked { border-color: var(--forest); background: var(--forest); }
 .notification-option input:checked::after { background: var(--lime); transform: translateX(1.05rem); }
-body:has(main.focus-active) { background: var(--forest); }
-main.focus-active { min-height: 100dvh; color: #ffffff; background: var(--forest); --white: #173b18; --tint: #214b22; --border: #477445; --ink: #ffffff; --muted: #d7e6d0; }
-main.focus-active .brand { color: var(--lime); }
-main.focus-active .hero { border-color: #5d8358; background: #173b18; box-shadow: inset 0 3px 0 var(--lime); }
-main.focus-active .hero .hero-date { color: #d7e6d0; }
-main.focus-active .focus-panel { color: #ffffff; border-color: var(--lime); background: #173b18; }
-main.focus-active .focus-overview p, main.focus-active .focus-time { color: var(--lime); }
-main.focus-active .panel { color: #ffffff; }
-main.focus-active :is(h1, h2, h3, h4, strong, summary) { color: #ffffff; }
-main.focus-active .study-subjects .entry { color: #ffffff !important; }
-main.focus-active small { color: var(--muted); }
-main.focus-active .text-action { color: var(--lime); }
-main.focus-active .focus-subject-picker > button { color: #ffffff; background: var(--tint); }
-main.focus-active button:not(.text-action):not([aria-current]) { color: #ffffff; border-color: #5d8358; background: #214b22; }
-main.focus-active button[aria-current], main.focus-active button[aria-pressed="true"] { color: var(--forest); border-color: var(--lime); background: var(--lime); }
-main.focus-active .app-nav button[aria-current] { border-color: transparent; background: transparent; }
-main.focus-active .primary { color: var(--forest); border-color: var(--lime); background: var(--lime); }
-main.focus-active .focus-subject-picker > button { color: #ffffff; border-color: #5d8358; background: #214b22; }
-main.focus-active .focus-controls .primary { color: var(--forest); border-color: var(--lime); background: var(--lime); }
+main.focus-active { min-height: 100dvh; }
+@keyframes focus-pulse { 0%, 100% { opacity: .72; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
 .finance-goals { margin-top: 1rem; }
 .finance-piggy-bank { padding: .5rem .65rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--tint); }
 .finance-piggy-bank .toolbar { margin: 0; color: var(--forest); }
