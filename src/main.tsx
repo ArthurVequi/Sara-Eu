@@ -7,15 +7,17 @@ import './style.css'
 import { SplashScreen } from './SplashScreen'
 
 type Area = 'Semana' | 'Estudos' | 'Finanças'
+type Tab = 'Início' | Area | 'Jornada'
 type Kind = 'Matéria' | 'Tema' | 'Prova' | 'Revisão' | 'Hábito' | 'Sessão de foco' | 'Conta' | 'Entrada' | 'Gasto' | 'Conta fixa' | 'Parcela' | 'Limite' | 'Meta financeira'
 type Entry = { id: string; area: Area; title: string; detail: string; done?: boolean; completedAt?: string; date?: string; startTime?: string; endTime?: string; weekly?: boolean; amount?: number; kind?: Kind; parent?: string; category?: string; color?: string; installments?: number; paymentFor?: string; weekday?: number; contentId?: string; habitDays?: string[]; smartReview?: boolean; goalId?: string; piggyMovement?: boolean; focusMinutes?: number }
 type NotificationSettings = { studies: boolean; agenda: boolean; finances: boolean }
-const areas: Area[] = ['Semana', 'Estudos', 'Finanças']
+const tabs: Tab[] = ['Início', 'Semana', 'Estudos', 'Finanças', 'Jornada']
 const navIcons = [
   'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8 M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   'M8 2v3m8-3v3 M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01',
   'M12 5v16m8.001-2A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2a5 5 0 0 1 4-2z',
   'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1 M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+  'M7 4h10v4a5 5 0 0 1-10 0V4z M4 5h3m10 0h3 M9 19h6m-3-3v3',
 ]
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date())
 const linkedDay = new URLSearchParams(location.search).get('agenda')
@@ -109,6 +111,28 @@ function progressStats(entries: Entry[], range: ProgressRange) {
   return { focus, completed, reviews, spent, categories: [...categories.entries()].map(([category, amount]) => ({ category, amount })).sort((a, b) => b.amount - a.amount) }
 }
 
+function journeyStats(entries: Entry[]) {
+  const completed = entries.filter(entry => entry.done)
+  const reviews = completed.filter(entry => entry.kind === 'Revisão').length
+  const focusSessions = entries.filter(entry => entry.kind === 'Sessão de foco')
+  const focusMinutes = focusSessions.reduce((sum, entry) => sum + (entry.focusMinutes ?? 0), 0)
+  const totalXp = completed.reduce((sum, entry) => sum + (entry.kind === 'Revisão' ? 20 : entry.kind === 'Prova' ? 35 : 10), 0) + focusSessions.length * 25
+  const activeDates = new Set(entries.filter(entry => entry.done || entry.kind === 'Sessão de foco').map(entry => entry.completedAt?.slice(0, 10) ?? entry.date).filter(Boolean))
+  let streak = 0
+  for (let cursor = today; activeDates.has(cursor); cursor = shiftDay(cursor, -1)) streak += 1
+  const weekEntries = entries.filter(entry => inProgressRange(entry.completedAt?.slice(0, 10) ?? entry.date, 'week'))
+  const weeklyTasks = weekEntries.filter(entry => entry.done && entry.kind !== 'Revisão' && entry.kind !== 'Prova').length
+  const weeklyReviews = weekEntries.filter(entry => entry.done && entry.kind === 'Revisão').length
+  const weeklyFocus = weekEntries.filter(entry => entry.kind === 'Sessão de foco').length
+  const achievements = [
+    { title: 'Primeiro foco', detail: 'Complete uma sessão de foco', unlocked: focusSessions.length >= 1 },
+    { title: 'Ritmo de 7 dias', detail: 'Mantenha uma sequência de uma semana', unlocked: streak >= 7 },
+    { title: 'Dez tarefas', detail: 'Conclua 10 tarefas', unlocked: completed.filter(entry => entry.kind !== 'Revisão' && entry.kind !== 'Prova').length >= 10 },
+    { title: 'Revisão em dia', detail: 'Conclua sua primeira revisão', unlocked: reviews >= 1 },
+  ]
+  return { totalXp, level: Math.floor(totalXp / 100) + 1, levelXp: totalXp % 100, streak, focusMinutes, weeklyTasks, weeklyReviews, weeklyFocus, achievements }
+}
+
 function occursOn(entry: Entry, day: string) {
   if (entry.kind === 'Matéria') return entry.weekday === new Date(day).getUTCDay()
   if (entry.area !== 'Semana') return false
@@ -134,7 +158,7 @@ const weekDayLabel = new Intl.DateTimeFormat('pt-BR', {
 })
 
 function App() {
-  const [tab, setTab] = useState<Area | 'Início'>(linkedDay ? 'Semana' : 'Início')
+  const [tab, setTab] = useState<Tab>(linkedDay ? 'Semana' : 'Início')
   const [tabDirection, setTabDirection] = useState(1)
   const [entries, setEntries] = useState<Entry[]>([])
   const [ready, setReady] = useState(false)
@@ -188,6 +212,7 @@ function App() {
   const financeView = selectedAccount ? walletFinanceSummary(selectedAccount, month) : { available, reserved, spent }
   const piggyTotal = financialGoals.reduce((sum, goal) => sum + piggyBalance(goal.id), 0)
   const isPiggyMovement = !!editing?.piggyMovement
+  const journey = journeyStats(entries)
   const todayEntries = entries.filter(item => occursOn(item, today) || ((item.kind === 'Prova' || item.kind === 'Revisão') && item.date === today))
   const planEntries = [...todayEntries.filter(item => !item.done), ...studyPlan.filter(item => !item.done && !todayEntries.some(todayItem => todayItem.id === item.id))].slice(0, 3)
   const suggestedStudy = planEntries.find(item => item.kind === 'Prova' || item.kind === 'Revisão')
@@ -482,10 +507,9 @@ function App() {
     setEditing({ id: crypto.randomUUID(), title: kind === 'Entrada' ? `Adicionar ao cofrinho ${goal.title}` : `Retirar do cofrinho ${goal.title}`, detail: '', area: 'Finanças', kind, goalId: goal.id, piggyMovement: true, date: today })
   }
 
-  function navigate(area: typeof tab) {
-    const tabs: (typeof tab)[] = ['Início', 'Semana', 'Estudos', 'Finanças']
-    setTabDirection(tabs.indexOf(area) >= tabs.indexOf(tab) ? 1 : -1)
-    setTab(area)
+  function navigate(nextTab: Tab) {
+    setTabDirection(tabs.indexOf(nextTab) >= tabs.indexOf(tab) ? 1 : -1)
+    setTab(nextTab)
     setStudyActionsOpen(false)
     setFinanceActionsOpen(false)
     setFinanceActionGroup(undefined)
@@ -511,7 +535,6 @@ function App() {
     const deltaX = touch.clientX - start.x
     const deltaY = touch.clientY - start.y
     if (Math.abs(deltaX) < 72 || Math.abs(deltaX) < Math.abs(deltaY) * 1.35) return
-    const tabs: (typeof tab)[] = ['Início', 'Semana', 'Estudos', 'Finanças']
     const next = tabs.indexOf(tab) + (deltaX < 0 ? 1 : -1)
     if (next >= 0 && next < tabs.length) navigate(tabs[next])
   }
@@ -533,7 +556,7 @@ function App() {
       </div>
     </section>}
     <nav className="app-nav" aria-label="Navegação principal">
-      {(['Início', ...areas] as const).map((area, index) => <button key={area} aria-current={tab === area ? 'page' : undefined} onClick={() => navigate(area)}>
+      {tabs.map((area, index) => <button key={area} aria-current={tab === area ? 'page' : undefined} onClick={() => navigate(area)}>
         {tab === area && <motion.span className="nav-active" layoutId="active-nav-tab" transition={{ type: 'spring', stiffness: 380, damping: 32 }} aria-hidden="true" />}
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d={navIcons[index]} />
@@ -563,7 +586,8 @@ function App() {
     </div>}
     {ready && tab === 'Estudos' && <section className={`panel focus-panel${focusRunning ? ' is-running' : ''}`} aria-label="Foco"><div className="focus-overview"><div><p className={focusRunning ? 'focus-state is-active' : 'focus-state'}><span className="focus-status-dot" aria-hidden="true" />{focusRunning ? 'Foco ativo' : 'Modo de estudo'}</p><h2>Foco</h2></div><div className="focus-timer-wrap">{focusRunning && <span className="focus-live-badge" role="status">Em andamento</span>}<strong className="focus-time" aria-live="polite">{formatFocusTime(focusSeconds)}</strong></div></div><div className="focus-controls"><FocusSubjectPicker items={subjects} value={focusSubject} onChange={setFocusSubject} />{[25, 50].map(minutes => <button key={minutes} type="button" aria-pressed={focusMinutes === minutes} onClick={() => { setFocusMinutes(minutes); setFocusSeconds(minutes * 60); setFocusRunning(false) }}>{minutes} min</button>)}<button className="primary" type="button" onClick={() => { if (!focusRunning && focusSeconds === 0) setFocusSeconds(focusMinutes * 60); setFocusRunning(running => !running) }}>{focusRunning ? 'Pausar' : 'Começar'}</button></div></section>}
     {ready && tab === 'Estudos' && <section className="panel study-plan" aria-label="Plano de estudos"><div className="study-section-heading"><div><p>Plano de estudos</p><h2>Para estudar</h2></div><small>{studyDeadlines.filter(entry => !entry.done).length} pendentes</small></div>{studyDeadlines.length ? <ul className="study-plan-list">{studyDeadlines.map(entry => <li className={entry.done ? 'is-done' : ''} key={entry.id}><input type="checkbox" checked={!!entry.done} aria-label={`Concluir ${entry.title}`} onChange={() => void toggle(entry)} /><button className="entry" onClick={() => { setSubject(entry.parent ?? ''); setTheme(entry.contentId ?? ''); setEditing(entry) }}><strong>{entry.title}</strong><small>{[entry.kind, subjects.find(item => item.id === entry.parent)?.title, weekDayLabel.format(new Date(entry.date!))].filter(Boolean).join(' · ')}</small></button></li>)}</ul> : <p className="empty-state">Nenhuma prova ou revisão programada.</p>}</section>}
-    {ready && tab !== 'Início' && <section className="panel">
+    {ready && tab === 'Jornada' && <section className="journey-page" aria-label="Jornada"><section className="panel journey-level"><div className="journey-level-heading"><div><p>Nível {journey.level}</p><h2>Em ritmo</h2></div><span className="journey-xp-badge">{journey.totalXp} XP</span></div><div className="journey-progress" aria-label={`${journey.levelXp}% do próximo nível`}><span style={{ width: `${journey.levelXp}%` }} /></div><div className="journey-level-footer"><span>{journey.levelXp} / 100 XP para o próximo nível</span><strong>{journey.streak} {journey.streak === 1 ? 'dia' : 'dias'} seguidos</strong></div></section><section className="panel journey-missions"><div className="journey-section-heading"><div><p>Missões da semana</p><h2>Continue no ritmo</h2></div><span className="journey-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.27 6.8 19.02l.99-5.8-4.21-4.1 5.82-.85z" /></svg></span></div><ul className="journey-mission-list"><li className={journey.weeklyTasks >= 3 ? 'is-complete' : ''}><span className="mission-check" aria-hidden="true">{journey.weeklyTasks >= 3 ? '✓' : ''}</span><div><strong>Concluir 3 tarefas</strong><small>{Math.min(journey.weeklyTasks, 3)} de 3</small></div></li><li className={journey.weeklyFocus >= 2 ? 'is-complete' : ''}><span className="mission-check" aria-hidden="true">{journey.weeklyFocus >= 2 ? '✓' : ''}</span><div><strong>Completar 2 focos</strong><small>{Math.min(journey.weeklyFocus, 2)} de 2</small></div></li><li className={journey.weeklyReviews >= 1 ? 'is-complete' : ''}><span className="mission-check" aria-hidden="true">{journey.weeklyReviews >= 1 ? '✓' : ''}</span><div><strong>Fazer uma revisão</strong><small>{Math.min(journey.weeklyReviews, 1)} de 1</small></div></li></ul></section><section className="panel journey-achievements"><div className="journey-section-heading"><div><p>Conquistas</p><h2>Desbloqueie no caminho</h2></div><strong>{journey.achievements.filter(item => item.unlocked).length}/{journey.achievements.length}</strong></div><ul className="journey-achievement-list">{journey.achievements.map(item => <li className={item.unlocked ? 'is-unlocked' : ''} key={item.title}><span className="achievement-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0zM5 5H3v1a5 5 0 0 0 5 5m11-6h2v1a5 5 0 0 1-5 5M12 12v5m-4 3h8" /></svg></span><span><strong>{item.title}</strong><small>{item.detail}</small></span>{item.unlocked && <span className="achievement-state">Conquistada</span>}</li>)}</ul></section></section>}
+    {ready && tab !== 'Início' && tab !== 'Jornada' && <section className="panel">
       {tab !== 'Estudos' && <>
       {tab === 'Semana' && <div className="toolbar"><h2>Calendário</h2>
         <button hidden={!!editing} className="primary calendar-add" onClick={() => setEditing({ id: crypto.randomUUID(), title: '', detail: '', area: tab, date: day })}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14m-7-7v14" /></svg> Novo compromisso</button>

@@ -14,7 +14,7 @@ main { position: relative; width: min(100%, 62rem); margin: auto; padding: 1.25r
 header, .toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .brand { font-weight: 750; color: var(--forest); font-size: 1.25rem; }
 .badge { font-size: .8rem; background: var(--tint); padding: .45rem .7rem; border-radius: 2rem; }
-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin: 1rem 0; }
+nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; margin: 1rem 0; }
 button, input { font: inherit; }
 button { cursor: pointer; border: 1px solid var(--border); background: var(--white); color: inherit; border-radius: .75rem; min-height: 44px; padding: .45rem .55rem; touch-action: manipulation; }
 button[aria-current], button[aria-pressed="true"] { background: var(--lime); color: var(--forest); font-weight: 700; }
@@ -179,6 +179,32 @@ main { --page-gutter: clamp(1rem, 4vw, 2rem); max-width: 60rem; padding-inline: 
 .app-nav button[aria-current] { background: transparent; }
 .app-nav .nav-active { position: absolute; z-index: 0; inset: 0; border-radius: .75rem; background: var(--lime); }
 .app-nav button > svg, .app-nav .nav-label { position: relative; z-index: 1; }
+.journey-page { display: grid; gap: .8rem; }
+.journey-level { border-top: 3px solid var(--lime); }
+.journey-level-heading, .journey-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
+.journey-level-heading p, .journey-section-heading p { margin: 0 0 .15rem; color: var(--muted); font-size: .78rem; font-weight: 700; }
+.journey-level-heading h2, .journey-section-heading h2 { margin: 0; }
+.journey-xp-badge { padding: .35rem .55rem; border-radius: 999px; color: var(--forest); background: var(--lime); font-size: .78rem; font-weight: 750; white-space: nowrap; }
+.journey-progress { height: .65rem; margin-top: 1rem; overflow: hidden; border-radius: 999px; background: var(--tint); }
+.journey-progress span { display: block; height: 100%; border-radius: inherit; background: var(--forest); transition: width .35s ease; }
+.journey-level-footer { display: flex; justify-content: space-between; gap: .75rem; margin-top: .5rem; color: var(--muted); font-size: .75rem; }
+.journey-level-footer strong { color: var(--forest); }
+.journey-icon { display: grid; width: 2.3rem; height: 2.3rem; place-items: center; border-radius: .7rem; color: var(--forest); background: var(--lime); }
+.journey-icon svg { width: 1.25rem; height: 1.25rem; }
+.journey-mission-list, .journey-achievement-list { display: grid; gap: .45rem; margin-top: .75rem; }
+.journey-mission-list li, .journey-achievement-list li { display: flex; align-items: center; gap: .65rem; padding: .65rem 0; border-top: 1px solid var(--border); }
+.mission-check { display: grid; width: 1.55rem; height: 1.55rem; flex: none; place-items: center; border: 1.5px solid var(--muted); border-radius: 50%; color: var(--forest); font-size: 0; }
+.mission-check::after { width: .45rem; height: .25rem; border-bottom: 2px solid currentColor; border-left: 2px solid currentColor; transform: rotate(-45deg) translate(.05rem, -.05rem); }
+.journey-mission-list li.is-complete .mission-check { border-color: var(--lime); background: var(--lime); }
+.journey-mission-list li.is-complete .mission-check::after { content: ""; }
+.journey-mission-list li.is-complete strong, .journey-achievement-list li.is-unlocked strong { color: var(--forest); }
+.journey-mission-list li > div, .journey-achievement-list li > span:nth-child(2) { min-width: 0; }
+.journey-mission-list strong, .journey-achievement-list strong { display: block; }
+.journey-mission-list small, .journey-achievement-list small { display: block; margin-top: .08rem; color: var(--muted); }
+.achievement-icon { display: grid; width: 2.15rem; height: 2.15rem; flex: none; place-items: center; border-radius: .65rem; color: var(--muted); background: var(--tint); }
+.achievement-icon svg { width: 1.15rem; }
+.journey-achievement-list li.is-unlocked .achievement-icon { color: var(--forest); background: var(--lime); }
+.achievement-state { margin-left: auto; color: var(--forest); font-size: .7rem; font-weight: 750; white-space: nowrap; }
 button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 @media (max-width: 600px) {
   main { --page-gutter: .65rem; padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
@@ -200,6 +226,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
     box-shadow: 0 6px 25px #112c0f24;
   }
   .app-nav button { min-height: 52px; font-size: .82rem; }
+  .journey-level-footer { flex-direction: column; gap: .18rem; }
+  .achievement-state { font-size: .66rem; }
 }
 .calendar-add { position: fixed; z-index: 9; right: max(1rem, env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom)); box-shadow: 0 4px 14px #112c0f24; }
 .month-grid button[aria-current]:not([aria-pressed="true"]) { background: var(--tint); }
