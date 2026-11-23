@@ -127,11 +127,28 @@ main { --page-gutter: clamp(1rem, 4vw, 2rem); max-width: 60rem; padding-inline: 
 .panel { padding: clamp(.9rem, 3vw, 1.35rem); border-radius: 1.25rem; box-shadow: 0 4px 14px #112c0f0d; }
 .dashboard {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "today" "studies" "finance";
+  grid-template-areas: "today" "plan" "studies" "finance";
   align-items: stretch;
 }
 .dashboard .panel { min-width: 0; margin: 0; }
 .dashboard-today { grid-area: today; border-top: 3px solid var(--lime); }
+.today-plan { grid-area: plan; border-top: 3px solid var(--forest); }
+.today-plan-heading { display: flex; align-items: start; justify-content: space-between; gap: .8rem; }
+.today-plan-heading h2 { margin: 0; }
+.today-plan-heading p { margin: .18rem 0 0; color: var(--muted); font-size: .82rem; }
+.today-plan-heading > span { padding: .3rem .5rem; border-radius: 2rem; color: var(--forest); background: var(--tint); font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.today-plan-list { margin: .65rem 0 0; }
+.today-plan-list > li { border-top: 1px solid var(--border); }
+.today-plan-item { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); width: 100%; min-height: 3.15rem; align-items: center; gap: .6rem; padding: .45rem 0; border: 0; border-radius: 0; text-align: left; }
+.today-plan-check { display: grid; width: 1.55rem; height: 1.55rem; place-items: center; border: 1.5px solid var(--muted); border-radius: 50%; color: var(--forest); }
+.today-plan-check svg { width: .86rem; opacity: 0; }
+.today-plan-item strong { display: block; }
+.today-plan-item small { margin-top: .08rem; }
+.today-plan-list .is-done { opacity: .52; }
+.today-plan-list .is-done strong { text-decoration: line-through; }
+.today-plan-list .is-done .today-plan-check { border-color: var(--lime); background: var(--lime); }
+.today-plan-list .is-done .today-plan-check svg { opacity: 1; }
+.today-plan-action { margin-top: .55rem; padding: .35rem 0; }
 .today-list { margin: .5rem 0 0; }
 .today-list > li { border-top: 1px solid var(--border); }
 .today-item { display: grid; grid-template-columns: 2rem minmax(0, 1fr); width: 100%; min-height: 3.65rem; align-items: center; gap: .65rem; padding: .45rem 0; border: 0; border-radius: 0; text-align: left; }
@@ -173,7 +190,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   main > .panel { margin-inline: 0; padding-inline: clamp(.9rem, 3vw, 1.35rem); border-radius: 1.25rem; }
   .dashboard {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "today" "studies" "finance";
+    grid-template-areas: "today" "plan" "studies" "finance";
   }
   .app-nav {
     position: fixed;
