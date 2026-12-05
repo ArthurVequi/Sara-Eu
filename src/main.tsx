@@ -226,6 +226,25 @@ function App() {
         const { data, error } = await cloud!.from('organiza_workspace').select('version, entries').eq('id', 1).single()
         if (error) throw error
         const remote = data as Snapshot
+        const isDemoWorkspace = remote.entries.length > 0 && remote.entries.every(entry => entry.id.startsWith('demo-') || entry.id.startsWith('sim-'))
+        if (isDemoWorkspace) {
+          const cleared = await cloud!.from('organiza_workspace')
+            .update({ entries: [], version: remote.version + 1 })
+            .eq('id', 1).eq('version', remote.version).select('version, entries').maybeSingle()
+          if (cleared.error) throw cleared.error
+          if (cleared.data) {
+            const emptySnapshot = cleared.data as Snapshot
+            await db.transaction('rw', db.entries, db.settings, async () => {
+              await db.entries.clear()
+              await db.settings.put({ id: 'cloud', snapshot: emptySnapshot })
+              await db.settings.put({ id: 'remote-reset', version: emptySnapshot.version })
+            })
+            await refresh()
+            setConflict(undefined)
+            setMessage('Workspace pronto para começar')
+            return
+          }
+        }
         const remoteEntries = remote.entries
         const resetMarker = await db.settings.get('remote-reset')
         if (remoteEntries.length === 0 && resetMarker?.version !== remote.version) {
