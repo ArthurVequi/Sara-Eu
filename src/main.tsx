@@ -227,6 +227,18 @@ function App() {
         if (error) throw error
         const remote = data as Snapshot
         const remoteEntries = remote.entries
+        const resetMarker = await db.settings.get('remote-reset')
+        if (remoteEntries.length === 0 && resetMarker?.version !== remote.version) {
+          await db.transaction('rw', db.entries, db.settings, async () => {
+            await db.entries.clear()
+            await db.settings.put({ id: 'cloud', snapshot: remote })
+            await db.settings.put({ id: 'remote-reset', version: remote.version })
+          })
+          await refresh()
+          setConflict(undefined)
+          setMessage('Workspace pronto para começar')
+          return
+        }
         if (choice && remote.version !== conflict?.version) {
           setConflict(remote)
           return
