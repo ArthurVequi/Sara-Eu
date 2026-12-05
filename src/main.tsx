@@ -56,7 +56,7 @@ const expenseCategories = ['Mercado', 'Alimentação', 'Farmácia', 'Lazer', 'Tr
 type Snapshot = { version: number; entries: Entry[] }
 const db = new Dexie(cloud ? 'organiza-ai-shared' : 'organiza-ai') as Dexie & {
   entries: Table<Entry, string>
-  settings: Table<{ id: string; snapshot?: Snapshot; notifications?: NotificationSettings; summaryWeek?: string }, string>
+  settings: Table<{ id: string; snapshot?: Snapshot; notifications?: NotificationSettings; summaryWeek?: string; version?: number }, string>
 }
 db.version(1).stores({ entries: 'id, area', settings: 'id' })
 const money = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', currencyDisplay: 'code' })
